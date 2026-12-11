@@ -1,4 +1,4 @@
-<tool id="fair_phyloflow_plan" name="FAIR-PhyloFlow: assess and plan loci" version="0.1.0+galaxy1" profile="24.0">
+<tool id="fair_phyloflow_plan" name="FAIR-PhyloFlow: assess and plan loci" version="0.1.0+galaxy2" profile="24.0">
     <description>select phylogenomic alignments and recommend an analysis route</description>
     <requirements>
         <!-- This requirement needs a resolvable package or a separately configured installation. -->
@@ -98,6 +98,23 @@ ${json.dumps({'alignments': $entries, 'outgroup': $outgroup_value})}
                 <element name="locus two" file="locus_02.fa" ftype="fasta" />
             </output_collection>
         </test>
+        <!-- The CLI treats zero selections as not-ready; Galaxy must explain why. -->
+        <test expect_failure="true">
+            <param name="alignments">
+                <collection type="list">
+                    <element name="short one" value="locus_01.fa" ftype="fasta" />
+                    <element name="short two" value="locus_02.fa" ftype="fasta" />
+                </collection>
+            </param>
+            <param name="question" value="broad_relationship_inference" />
+            <param name="min_length" value="1000" />
+            <param name="max_missing" value="0.5" />
+            <param name="min_taxa" value="3" />
+            <assert_stderr>
+                <has_text text="No input loci passed" />
+                <has_text text="alignment_length&lt;1000: 2 locus/loci" />
+            </assert_stderr>
+        </test>
     </tests>
     <help><![CDATA[
 **FAIR-PhyloFlow Plan (prototype wrapper)**
@@ -108,6 +125,16 @@ selection decisions, a route suggestion, a provenance manifest, and a
 FASTA collection containing the selected alignments. The output collection
 uses the original Galaxy element identifiers. The manifest ties each input
 identifier and FASTA SHA-256 checksum to the corresponding selection decision.
+
+**Reading the metrics:** alignment length is the number of aligned positions;
+taxa are the distinct FASTA identifiers. Mean missing fraction averages the
+per-sequence proportion of ``-``, ``N`` and ``?`` characters. Other ambiguous
+characters are not counted as missing. Validity checks alignment structure,
+not whether genes are orthologous or the alignment is biologically correct.
+Outgroup, when supplied, must match a FASTA identifier exactly.
+
+The recommended route is rule-based guidance driven by the selected scientific
+question; it is not an inference that a route is biologically optimal.
 
 This wrapper does not run phylogenetic tree inference and does not claim that
 its scientific selection rules have been empirically validated.

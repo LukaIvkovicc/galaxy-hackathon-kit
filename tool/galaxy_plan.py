@@ -10,9 +10,39 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 import yaml
+
+
+def report_plan_failure(returncode: int, results: Path) -> None:
+    """Explain a failed plan using its temporary selection reports, if present.
+
+    FAIR-PhyloFlow can write complete tables before returning a nonzero readiness
+    status. Galaxy still receives that status, but stderr should explain when no
+    input passed and summarize the reported reasons before the project is removed.
+    """
+    print(f'FAIR-PhyloFlow plan exited with code {returncode}.', file=sys.stderr)
+    selected = results / '03_loci/selected_loci.tsv'
+    excluded = results / '03_loci/excluded_loci.tsv'
+    if not (selected.is_file() and excluded.is_file()):
+        return
+    with selected.open(encoding='utf-8', newline='') as stream:
+        selected_rows = list(csv.DictReader(stream, delimiter='\t'))
+    with excluded.open(encoding='utf-8', newline='') as stream:
+        excluded_rows = list(csv.DictReader(stream, delimiter='\t'))
+    if selected_rows or not excluded_rows:
+        return
+    # Preserve the CLI's exit status: zero selections indicate not-ready input.
+    reasons = Counter(
+        reason for row in excluded_rows
+        for reason in row.get('exclusion_reasons', '').split(';') if reason
+    )
+    print('No input loci passed the selection requirements. Review the input '
+          'alignments, thresholds and optional outgroup.', file=sys.stderr)
+    for reason, count in reasons.most_common():
+        print(f'  {reason}: {count} locus/loci', file=sys.stderr)
 
 
 def write_locus_table(source, target, loci, *, manifest=None):
@@ -128,6 +158,7 @@ def main() -> int:
         if result.stderr:
             print(result.stderr, file=sys.stderr)
         if result.returncode:
+            report_plan_failure(result.returncode, wd / 'results')
             return result.returncode
         # Restore the original collection identifiers without changing the CLI's
         # selection decisions or rewriting the selected FASTA contents.
