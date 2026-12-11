@@ -1,0 +1,72 @@
+<tool id="fair_phyloflow_concatenate" name="FAIR-PhyloFlow: concatenate selected loci" version="0.1.0+galaxy0" profile="24.0">
+    <description>prepare a nucleotide supermatrix for tree inference</description>
+    <requirements>
+        <requirement type="package" version="0.1.0">fair-phyloflow</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/galaxy_concatenate.py'
+    --galaxy-inputs '$galaxy_inputs'
+    --alignment '$alignment'
+    --commands '$commands'
+    ]]></command>
+    <configfiles>
+        <configfile name="galaxy_inputs"><![CDATA[
+#import json
+#set $entries = []
+#for $locus in $alignments
+    #silent $entries.append({'path': str($locus), 'identifier': str($locus.element_identifier)})
+#end for
+${json.dumps($entries)}
+        ]]></configfile>
+    </configfiles>
+    <inputs>
+        <param name="alignments" type="data_collection" collection_type="list" format="fasta" label="Selected aligned FASTA datasets" help="Connect the selected FASTA output from FAIR-PhyloFlow's planning tool, or select an already-filtered collection with one alignment per locus." />
+    </inputs>
+    <outputs>
+        <data name="alignment" format="fasta" label="${tool.name}: concatenated alignment" />
+        <data name="commands" format="txt" label="${tool.name}: prepared analysis commands" />
+    </outputs>
+    <tests>
+        <test>
+            <param name="alignments">
+                <collection type="list">
+                    <element name="first locus" value="locus_01.fa" ftype="fasta" />
+                    <element name="second locus" value="locus_03.fa" ftype="fasta" />
+                </collection>
+            </param>
+            <output name="alignment" file="concatenated_01_03.fasta" ftype="fasta" />
+            <output name="commands">
+                <assert_contents>
+                    <has_text text="iqtree" />
+                    <has_text text="concatenated_alignment.fasta" />
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_failure="true">
+            <param name="alignments">
+                <collection type="list">
+                    <element name="first locus" value="locus_01.fa" ftype="fasta" />
+                    <element name="uneven alignment" value="uneven_locus.fa" ftype="fasta" />
+                </collection>
+            </param>
+            <assert_stderr>
+                <has_text text="uneven alignment" />
+            </assert_stderr>
+        </test>
+    </tests>
+    <help><![CDATA[
+Provide a Galaxy list of selected, aligned nucleotide FASTA loci. This
+tool calls ``fair-phyloflow run --no-execute`` on the concatenation route.
+Each locus must have at least three taxa. The supermatrix follows the input
+collection order and pads absent taxa with gaps. The tool fails if any
+supplied locus is omitted from the supermatrix.
+
+Connect the supermatrix to Galaxy's IQ-TREE tool for an unpartitioned analysis.
+Review the model and support options there. No partition file is produced.
+The command text records the CLI's suggestions for its temporary project layout;
+its paths will not point to the exported Galaxy datasets after the job ends.
+    ]]></help>
+    <citations>
+        <citation type="doi">10.1093/nar/gkae410</citation>
+    </citations>
+</tool>
