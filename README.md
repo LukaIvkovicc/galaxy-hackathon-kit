@@ -9,7 +9,7 @@
 - `tool/fair_phyloflow_concatenate.xml` and `tool/galaxy_concatenate.py`: a Galaxy wrapper around `fair-phyloflow run --no-execute` that prepares a supermatrix and command text.
 - `test-data/`: synthetic alignments, an expected supermatrix and an invalid-alignment fixture.
 
-The tool accepts a list collection of aligned FASTA files, a scientific question, selection thresholds and an optional outgroup. It returns locus metrics, selected and excluded loci, a recommended route, a provenance table and the selected FASTAs as a Galaxy list collection with their original element identifiers. It does not run phylogenetic tree inference.
+Both tools take a Galaxy **list collection** with one already-aligned nucleotide FASTA per locus. **Plan** accepts a scientific question, selection thresholds and an optional outgroup; it reports metrics, explains selection decisions and returns a filtered collection with a provenance manifest. **Concatenate selected loci** turns that collection into a single alignment for tree inference. Neither tool runs tree inference.
 
 ## Local validation
 
@@ -44,7 +44,9 @@ PATH=/home/luka/projects/fair-phyloflow/.venv/bin:$PATH \
 
 Leave the terminal running and open the address printed by Planemo. The port depends on availability; local previews have used `http://127.0.0.1:9090` and `http://127.0.0.1:9091`. Press Ctrl+C in the terminal to stop the server. These absolute paths are specific to the existing local setup; adjust them on another machine. The Galaxy execution environment must also have access to the installed `fair-phyloflow` command and its Python dependencies.
 
-For an interactive example, upload the three files in `test-data`, create a list collection, select it in **FAIR-PhyloFlow: assess and plan loci**, and use broad relationship inference, minimum length `10`, maximum missing fraction `0.5`, minimum taxa `3`, and outgroup `taxon_d`. The synthetic test expects the first two loci selected, the third excluded, and the concatenation route recommended. The selected FASTAs retain their Galaxy collection identifiers; the provenance table records identifiers, SHA-256 checksums and selection decisions.
+For an interactive example, upload only `locus_01.fa`, `locus_02.fa`, and `locus_03.fa` from `test-data` as FASTA, then build a list collection in that order. Select it in **FAIR-PhyloFlow: assess and plan loci**, and use broad relationship inference, minimum length `10`, maximum missing fraction `0.5`, minimum taxa `3`, and outgroup `taxon_d`. The synthetic test expects the first two loci selected, the third excluded, and the concatenation route recommended. The selected FASTAs retain their Galaxy collection identifiers; the provenance table records identifiers, SHA-256 checksums and selection decisions.
+
+If **Run Tool** is disabled in an empty history, upload the input files and build the FASTA list collection first.
 
 ## Published yeast demonstration
 
@@ -54,11 +56,11 @@ For a filtering demonstration, select broad relationship inference, leave the ou
 
 ## From selected loci to a tree
 
-Select the planning tool's **selected FASTA alignments** collection in **FAIR-PhyloFlow: concatenate selected loci**. It calls `fair-phyloflow run --no-execute`, returning a supermatrix and suggested command text. It follows collection order, pads taxa absent from a locus with gaps, and fails if an input locus is omitted. Each input must have at least three taxa.
+Review the route suggestion and choose concatenation explicitly. Select the planning tool's **selected FASTA alignments** collection in **FAIR-PhyloFlow: concatenate selected loci**. It calls `fair-phyloflow run --no-execute`, returning a supermatrix and suggested command text. It follows collection order, pads taxa absent from a locus with gaps, and fails if an input locus is omitted. Each input must have at least three taxa.
 
-The synthetic gap-padding test produces four 40-position sequences. A local adapter handoff of the 62 selected yeast loci produced five sequences of 94,101 positions; independent concatenation matched every sequence. To continue in Galaxy, provide the supermatrix to an existing IQ-TREE tool and choose an **unpartitioned** analysis: this wrapper does not produce a partition file. IQ-TREE may change special characters in taxon labels, so check its log and output labels.
+The synthetic gap-padding test produces four 40-position sequences. A local adapter handoff of the 62 selected yeast loci produced five sequences of 94,101 positions; independent concatenation matched every sequence. To continue in Galaxy, provide the supermatrix to an existing IQ-TREE tool and choose an **unpartitioned** analysis: this wrapper does not produce a partition file. In a reported local IQ-TREE 2.4.0 check using `GTR+G`, seed `1729`, and two threads, IQ-TREE changed `^` to `_` in yeast tip labels. Use its log to verify that each tree tip still maps uniquely to an input taxon.
 
-The command text is a record of the CLI's suggestions, not a directly runnable Galaxy workflow: its relative paths refer to a temporary FAIR-PhyloFlow project that is removed when the job finishes. The Galaxy handoff to IQ-TREE has not yet been verified here.
+The **prepared analysis commands** are a reference from `run --no-execute`, not a directly runnable Galaxy workflow: the temporary project is removed when the job finishes. To reuse the script outside Galaxy, recreate its relative layout with the script in `04_route/` and the exported FASTA in `05_trees/concatenated_alignment.fasta`, and install the binaries for commands you run. Review the commands before executing them. Keep the planning manifest, alignment, tree and IQ-TREE log together. The Galaxy handoff to IQ-TREE has not yet been verified here.
 
 ## Local adapter smoke test
 

@@ -62,9 +62,11 @@ collection order and pads absent taxa with gaps. The tool fails if any
 supplied locus is omitted from the supermatrix.
 
 Connect the supermatrix to Galaxy's IQ-TREE tool for an unpartitioned analysis.
-Review the model and support options there. No partition file is produced.
-The command text records the CLI's suggestions for its temporary project layout;
-its paths will not point to the exported Galaxy datasets after the job ends.
+Review the model and support options there. No partition file is produced;
+partitioned analysis requires a separate, verified partition file. The command
+text records the CLI's suggestions for its temporary project layout. Reusing the
+script requires recreating its relative paths with the exported alignment and
+installing the required binaries.
     ]]></help>
     <citations>
         <citation type="doi">10.1093/nar/gkae410</citation>
