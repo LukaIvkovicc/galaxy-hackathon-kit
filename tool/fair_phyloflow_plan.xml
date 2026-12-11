@@ -139,13 +139,12 @@ question; it is not an inference that a route is biologically optimal.
 This wrapper does not run phylogenetic tree inference and does not claim that
 its scientific selection rules have been empirically validated.
 
-**Installation and packaging:** FAIR-PhyloFlow 0.1.0 is not currently
-available as a Bioconda package. For the hackathon, install FAIR-PhyloFlow
-from a pinned source revision in the Galaxy job environment and run Planemo
-without dependency resolution. This source-install setup has been used on
-SURF Research Cloud. For wider distribution, a tested Bioconda package is
-recommended; other reproducible dependency setups may also be supported by
-the target Galaxy server.
+**Installation and packaging:** FAIR-PhyloFlow 0.1.0 is not yet published on
+Bioconda. A candidate Conda package has been built and tested locally, including
+Galaxy dependency-resolution tests. For this preview, install FAIR-PhyloFlow
+in the Galaxy job environment and run Planemo without dependency resolution.
+Public distribution still requires a reviewed and published package, or another
+reproducible dependency setup supported by the target Galaxy server.
 
     ]]></help>
     <citations><citation type="doi">10.1093/nar/gkae410</citation></citations>
