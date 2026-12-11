@@ -1,0 +1,12 @@
+# Personal reference documents contain private planning and correspondence.
+/FAIR-PhyloFlow-audit-2026-12-01.md
+/Hackathon strategy and scoping.md
+
+# Generated local test reports can contain machine-specific paths and job details.
+/tool_test_output*.html
+/tool_test_output*.json
+
+# Python and local environment artifacts are recreated on each machine.
+__pycache__/
+*.py[cod]
+.venv/

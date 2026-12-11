@@ -1,0 +1,90 @@
+<tool id="fair_phyloflow_plan" name="FAIR-PhyloFlow: assess and plan loci" version="0.1.0+galaxy0" profile="24.0">
+    <description>select phylogenomic alignments and recommend an analysis route</description>
+    <requirements>
+        <!-- BLOCKER: FAIR-PhyloFlow v0.1.0 is not published on Bioconda yet. -->
+        <requirement type="package" version="0.1.0">fair-phyloflow</requirement>
+    </requirements>
+    <command detect_errors="exit_code"><![CDATA[
+python '$__tool_directory__/galaxy_plan.py'
+#for $alignment in $alignments
+    --alignment '$alignment'
+#end for
+    --question '$question'
+    --min-length '$min_length'
+    --max-missing '$max_missing'
+    --min-taxa '$min_taxa'
+    --outgroup '$outgroup'
+    --metrics '$metrics'
+    --selected '$selected'
+    --excluded '$excluded'
+    --route '$route'
+    ]]></command>
+    <inputs>
+        <param name="alignments" type="data_collection" collection_type="list" format="fasta" label="Aligned FASTA datasets" help="List collection of individual aligned locus FASTA datasets (at least one)." />
+        <param name="question" type="select" label="Scientific question">
+            <option value="broad_relationship_inference" selected="true">Broad relationship inference</option>
+            <option value="species_delimitation">Species delimitation</option>
+            <option value="clade_placement">Clade placement</option>
+            <option value="published_tree_reanalysis">Published tree reanalysis</option>
+            <option value="conflict_investigation">Investigate gene-tree conflict</option>
+            <option value="reticulate_history_screening">Reticulate history screening</option>
+        </param>
+        <param name="min_length" type="integer" value="1" min="1" label="Minimum alignment length" />
+        <param name="max_missing" type="float" value="0.5" min="0" max="1" label="Maximum mean missing fraction" />
+        <param name="min_taxa" type="integer" value="3" min="3" label="Minimum taxa per locus" />
+        <param name="outgroup" type="text" value="" optional="true" label="Outgroup taxon identifier (optional)" />
+    </inputs>
+    <outputs>
+        <data name="metrics" format="tabular" label="${tool.name}: locus metrics" />
+        <data name="selected" format="tabular" label="${tool.name}: selected loci" />
+        <data name="excluded" format="tabular" label="${tool.name}: excluded loci" />
+        <data name="route" format="txt" label="${tool.name}: recommended route" />
+    </outputs>
+    <tests>
+        <test>
+            <param name="alignments">
+                <collection type="list">
+                    <element name="one" value="locus_01.fa" ftype="fasta" />
+                    <element name="two" value="locus_02.fa" ftype="fasta" />
+                    <element name="three" value="locus_03.fa" ftype="fasta" />
+                </collection>
+            </param>
+            <param name="question" value="broad_relationship_inference" />
+            <param name="min_length" value="10" />
+            <param name="max_missing" value="0.5" />
+            <param name="min_taxa" value="3" />
+            <param name="outgroup" value="taxon_d" />
+            <output name="metrics">
+                <assert_contents><has_text text="locus_0001" /></assert_contents>
+            </output>
+            <output name="selected">
+                <assert_contents><has_text text="locus_0001" /></assert_contents>
+            </output>
+            <output name="excluded">
+                <assert_contents><has_text text="locus_0003" /></assert_contents>
+            </output>
+            <output name="route">
+                <assert_contents><has_text text="route=concatenation" /></assert_contents>
+            </output>
+        </test>
+    </tests>
+    <help><![CDATA[
+**FAIR-PhyloFlow Plan (prototype wrapper)**
+
+Provide a Galaxy list collection containing one aligned FASTA per locus.
+The adapter stages the files, generates project configuration, invokes the existing
+FAIR-PhyloFlow CLI, and returns metrics/selection/route outputs.
+
+This wrapper does not run phylogenetic tree inference and does not claim that
+its scientific selection rules have been empirically validated.
+
+**Packaging blocker:** fair-phyloflow 0.1.0 is not yet a published Bioconda
+package. For a local hackathon demonstration, install FAIR-PhyloFlow in the
+execution environment and use Planemo without dependency resolution. For
+public Tool Shed deployment, create a reproducible package first.
+
+Note: staged locus identifiers are generated in collection order (locus_0001, etc.)
+so original collection element names are not retained in the output.
+    ]]></help>
+    <citations><citation type="doi">10.1093/nar/gkae410</citation></citations>
+</tool>
