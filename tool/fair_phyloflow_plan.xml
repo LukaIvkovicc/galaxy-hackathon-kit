@@ -1,7 +1,7 @@
 <tool id="fair_phyloflow_plan" name="FAIR-PhyloFlow: assess and plan loci" version="0.1.0+galaxy1" profile="24.0">
     <description>select phylogenomic alignments and recommend an analysis route</description>
     <requirements>
-        <!-- BLOCKER: FAIR-PhyloFlow v0.1.0 is not published on Bioconda yet. -->
+        <!-- This requirement needs a resolvable package or a separately configured installation. -->
         <requirement type="package" version="0.1.0">fair-phyloflow</requirement>
     </requirements>
     <command detect_errors="exit_code"><![CDATA[
@@ -112,10 +112,13 @@ identifier and FASTA SHA-256 checksum to the corresponding selection decision.
 This wrapper does not run phylogenetic tree inference and does not claim that
 its scientific selection rules have been empirically validated.
 
-**Packaging blocker:** fair-phyloflow 0.1.0 is not yet a published Bioconda
-package. For a local hackathon demonstration, install FAIR-PhyloFlow in the
-execution environment and use Planemo without dependency resolution. For
-public Tool Shed deployment, create a reproducible package first.
+**Installation and packaging:** FAIR-PhyloFlow 0.1.0 is not currently
+available as a Bioconda package. For the hackathon, install FAIR-PhyloFlow
+from a pinned source revision in the Galaxy job environment and run Planemo
+without dependency resolution. This source-install setup has been used on
+SURF Research Cloud. For wider distribution, a tested Bioconda package is
+recommended; other reproducible dependency setups may also be supported by
+the target Galaxy server.
 
     ]]></help>
     <citations><citation type="doi">10.1093/nar/gkae410</citation></citations>
