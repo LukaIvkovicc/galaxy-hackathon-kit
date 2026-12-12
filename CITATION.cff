@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this Galaxy integration, please cite it using the metadata below."
+title: "FAIR-PhyloFlow Galaxy starter kit"
+type: software
+authors:
+  - family-names: Ivkovic
+    given-names: Luka
+license: MIT
+repository-code: "https://github.com/LukaIvkovicc/galaxy-hackathon-kit"
+url: "https://github.com/LukaIvkovicc/galaxy-hackathon-kit"

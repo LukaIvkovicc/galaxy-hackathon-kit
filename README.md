@@ -7,6 +7,14 @@ Two prototype Galaxy tools bring the planning and concatenation stages of [FAIR-
 
 A reviewer can connect the selected collection from the first tool to the second, then pass the supermatrix to a separately installed Galaxy IQ-TREE tool. This handoff has been tested locally; IQ-TREE is not included in this kit and must be available in the target Galaxy instance.
 
+## Quick guide for Galaxy reviewers
+
+- **Try the tools:** follow [Dependency and setup](#dependency-and-setup) and [Run and test locally](#run-and-test-locally), then use the [synthetic demonstration](#synthetic-demonstration).
+- **Try the workflow:** import the [example workflow](workflows/README.md) into a Galaxy instance with the two wrappers and the separately installed IQ-TREE tool.
+- **Check the evidence:** the [yeast demonstration](#published-yeast-demonstration) records the SURF Galaxy 26.1 end-to-end run. The [verification section](#verification-and-remaining-work) distinguishes it from earlier checks.
+- **Understand the scope:** this alpha wraps `plan` and the preparation portion of `run --no-execute`. Core execution, reporting, FAIR packaging and package verification are not Galaxy tools in this kit. The route and tree settings are exploratory.
+- **Installation status:** the pinned core version is not yet available through public Bioconda; [the recipe is under review](https://github.com/bioconda/bioconda-recipes/pull/73275). Public dependency resolution and the target Galaxy installation still need testing.
+
 ## What is in this repository
 
 - `tool/fair_phyloflow_plan.xml` and `tool/galaxy_plan.py`: Galaxy planning interface and CLI adapter.
@@ -22,11 +30,13 @@ The wrappers declare `fair-phyloflow=0.2.0a1`. This alpha release is not current
 
 The [Conda recipe](packaging/conda/README.md) pins the published source archive and includes a CLI planning smoke test. A local candidate package and all four Galaxy wrapper tests passed with Galaxy resolving the package from a private channel. [Bioconda PR #73275](https://github.com/bioconda/bioconda-recipes/pull/73275) is the submission path; verify its current checks and publication status before relying on public dependency resolution.
 
-For example, install the alpha prerelease in a dedicated Python environment:
+For example, on Linux or macOS, use Python 3.12 to create an environment and install Planemo and the alpha prerelease:
 
 ```bash
-# Install the tested alpha tag in a dedicated Python environment.
-python -m pip install 'git+https://github.com/LukaIvkovicc/FAIR-PhyloFlow.git@v0.2.0a1'
+# Use Python 3.12, as in the automated wrapper tests.
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install 'planemo==0.75.48' 'git+https://github.com/LukaIvkovicc/FAIR-PhyloFlow.git@v0.2.0a1'
 fair-phyloflow --help
 planemo --version
 ```
@@ -45,6 +55,8 @@ planemo serve --no_dependency_resolution tool
 ```
 
 Use the Galaxy checkout or installation options appropriate to your Planemo setup. `planemo test` writes reports in the current directory unless output paths are specified. `planemo serve` prints the address to open and runs until stopped with Ctrl+C. A disposable instance can lose its history when stopped: export anything you need first.
+
+The [GitHub Actions workflow](.github/workflows/galaxy-tests.yml) lints both tools and runs their four embedded tests using a pinned Galaxy 26.1 branch commit, Planemo 0.75.48 and the `0.2.0a1` core source commit. It uses a separately installed CLI and disables dependency resolution, so it does not test the public Bioconda package, the IQ-TREE workflow, or biological correctness. Third-party Python dependencies are not locked. The first hosted CI run will occur after the workflow is pushed to GitHub.
 
 On the SURF Research Cloud workspace used for the hackathon, the environments were activated with `planemo-on` followed by `conda activate "$HOME/fair-phyloflow-env"`. Galaxy listened on `127.0.0.1:9090` on the workspace and was viewed through a local SSH tunnel on port `9092`. Those historical settings used FAIR-PhyloFlow 0.1.0; install the 0.2.0a1 release in a suitable job environment for the current wrappers. They are not a general deployment recipe.
 
@@ -87,6 +99,10 @@ An [importable Galaxy workflow](workflows/README.md) connects these three steps.
 
 The historical integration checks below used FAIR-PhyloFlow 0.1.0 from commit `5f979044a1106cd5134d58804c08db645e77dba1`. Local checks on 11 December 2026 used Planemo 0.75.48 and Galaxy 26.1 with the separately installed CLI. The two concatenation tests passed, including gap padding and rejection of an uneven alignment. The planning tests passed for named outputs and for an expected not-ready failure when no loci meet the thresholds. An initial run exposed that this failure lacked a useful message; after the adapter fix, the affected Galaxy tests passed on rerun. A separate local Galaxy API test submitted the synthetic collection to planning, passed its two selected loci to concatenation, and verified the resulting four sequences against an independent 40-position reference. This checks the Galaxy handoff without claiming a browser-submitted run. The original planning wrapper completed a 106-locus browser-submitted run on SURF; the updated tools and IQ-TREE have since been checked there via the API as described above.
 
-Before community release: repeat the full 106-locus end-to-end handoff in the target public Galaxy installation; expand edge-case and independent scientific checks; publish and test a resolvable dependency package; and review metadata, licensing and citation. The files are research prototypes and the synthetic or yeast demonstrations alone do not validate evolutionary conclusions.
+Before community release: repeat the full 106-locus end-to-end handoff in the target public Galaxy installation; expand edge-case and independent scientific checks; publish and test a resolvable dependency package; and review Tool Shed metadata and citation with the Galaxy community. The files are research prototypes and the synthetic or yeast demonstrations alone do not validate evolutionary conclusions.
+
+## License and citation
+
+This Galaxy kit is available under the [MIT License](LICENSE). To cite the kit, use its [citation metadata](CITATION.cff); to cite the underlying FAIR-PhyloFlow software, use the [core project's citation metadata](https://github.com/LukaIvkovicc/FAIR-PhyloFlow/blob/v0.2.0a1/CITATION.cff). The DOI in the Galaxy tool descriptions cites Galaxy, not a FAIR-PhyloFlow research paper.
 
 References: [Galaxy tool development training](https://training.galaxyproject.org/training-material/topics/dev/tutorials/tool-from-scratch/tutorial.html), [Planemo](https://planemo.readthedocs.io/), [Galaxy IUC standards](https://galaxy-iuc-standards.readthedocs.io/en/latest/), and the [Galaxy IQ-TREE wrapper](https://github.com/galaxyproject/tools-iuc/tree/main/tools/iqtree).

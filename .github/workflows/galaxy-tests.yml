@@ -1,0 +1,63 @@
+name: Galaxy wrapper tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# These tests only need to read the repository, including on pull requests.
+permissions:
+  contents: read
+
+jobs:
+  galaxy-tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out the Galaxy kit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Use the exact core source tested for 0.2.0a1; Bioconda is not yet public.
+      - name: Install Planemo and FAIR-PhyloFlow
+        run: |
+          python -m pip install 'planemo==0.75.48' 'fair-phyloflow @ git+https://github.com/LukaIvkovicc/FAIR-PhyloFlow.git@9bded6d85c9d3df4738064d3b9a4c314155007e7'
+          python -m pip check
+          planemo --version
+          fair-phyloflow --version
+
+      # Pin a 26.1 commit whose dependency lock avoids a removed Mercurial release.
+      - name: Download the tested Galaxy source
+        run: |
+          git init "$RUNNER_TEMP/galaxy"
+          git -C "$RUNNER_TEMP/galaxy" remote add origin https://github.com/galaxyproject/galaxy.git
+          git -C "$RUNNER_TEMP/galaxy" fetch --depth 1 origin 4053eb228ff946ecb4a143ae3454bfe4d8caf729
+          git -C "$RUNNER_TEMP/galaxy" checkout --detach FETCH_HEAD
+
+      - name: Lint both wrappers
+        run: planemo lint tool
+
+      # Run all four XML tests in Galaxy; the CLI is supplied by the runner PATH.
+      - name: Test both wrappers in Galaxy
+        run: >-
+          planemo test --galaxy_root "$RUNNER_TEMP/galaxy"
+          --no_dependency_resolution --test_data test-data
+          --test_output "$RUNNER_TEMP/galaxy-test-report.html"
+          --test_output_json "$RUNNER_TEMP/galaxy-test-report.json"
+          tool
+
+      # Keep reports on failures too, so the Galaxy errors can be investigated.
+      - name: Upload Galaxy test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-test-reports
+          path: |
+            ${{ runner.temp }}/galaxy-test-report.html
+            ${{ runner.temp }}/galaxy-test-report.json
+          if-no-files-found: warn
+          retention-days: 7
