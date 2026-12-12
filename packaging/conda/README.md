@@ -1,9 +1,11 @@
 # FAIR-PhyloFlow Conda recipe (locally tested candidate)
 
 This recipe packages the FAIR-PhyloFlow CLI used by the Galaxy wrappers. It is a
-locally tested candidate, not an available Bioconda package. Galaxy cannot resolve
-`fair-phyloflow=0.1.0` from Bioconda until a recipe has been reviewed, merged,
-built and published there.
+locally tested candidate, not an available Bioconda package. The recipe is in
+[Bioconda PR #73275](https://github.com/bioconda/bioconda-recipes/pull/73275),
+which awaits review after its checks passed.
+Galaxy cannot resolve `fair-phyloflow=0.1.0` from Bioconda until the recipe has
+been reviewed, merged, built and published there.
 
 The recipe uses the SHA-256-verified archive for the public [v0.1.0 alpha
 prerelease](https://github.com/LukaIvkovicc/FAIR-PhyloFlow/releases/tag/v0.1.0).
@@ -27,7 +29,16 @@ Bioconda's official linter then identified a missing downstream compatibility
 constraint. After adding `run_exports` and switching to the published tag,
 the recipe passed that linter and was rebuilt successfully with its package
 tests. The export constrains downstream packages to the 0.1.x series.
-Before that metadata-only change, Galaxy 26.1 ran all four wrapper tests with
+On 12 December, Bioconda's Linux CI built and tested the original recipe but
+failed its separate container check because that check could not access the
+fixture-based smoke-test script. The locally revised recipe moves that test
+to Conda's `run_test.py`, preserving it during the package build while keeping
+the container commands self-contained. The revised recipe passed Bioconda
+lint, rebuilt successfully, and passed the planning smoke test. Its container
+commands were checked without fixtures locally, and the revised PR subsequently
+passed the Bioconda checks. Those checks cover 0.1.0, not the newer 0.2.0a1
+candidate, which has not yet been submitted as a Bioconda release.
+Before `run_exports` was added, Galaxy 26.1 ran all four wrapper tests with
 Conda dependency resolution enabled against the local channel and the
 FAIR-PhyloFlow CLI absent from the launching shell's `PATH`. An initial run
 failed because the test configuration

@@ -18,9 +18,9 @@ The adapters stage a temporary project and call the existing FAIR-PhyloFlow CLI.
 
 ## Dependency and setup
 
-The wrappers declare `fair-phyloflow=0.1.0`. A standalone Bioconda package is not currently available. For a development instance, install FAIR-PhyloFlow from the tested source revision in an environment accessible to Galaxy jobs, and start Planemo with dependency resolution disabled. Other Galaxy deployments need an appropriate, reproducible dependency setup. Public packaging and release metadata are future work.
+The wrappers declare `fair-phyloflow=0.1.0`. A standalone Bioconda package is not currently available. For a development instance, install FAIR-PhyloFlow from the tested source revision in an environment accessible to Galaxy jobs, and start Planemo with dependency resolution disabled. Other Galaxy deployments need an appropriate, reproducible dependency setup. Publication through a public package channel remains future work.
 
-A [locally tested Conda recipe](packaging/conda/README.md) pins the tested source and includes a real CLI planning smoke test. It built successfully, and all four Galaxy wrapper tests passed on both a local machine and SURF with dependency resolution enabled against private local channels. It is not yet a published Bioconda package.
+A [locally tested Conda recipe](packaging/conda/README.md) pins the tested source and includes a real CLI planning smoke test. It built successfully, and all four Galaxy wrapper tests passed on both a local machine and SURF with dependency resolution enabled against private local channels. The recipe is submitted as [Bioconda PR #73275](https://github.com/bioconda/bioconda-recipes/pull/73275). Its checks passed for version 0.1.0; it awaits review and the package is not yet published. A newer 0.2.0a1 candidate is being tested separately and is not included in that PR.
 
 The source revision used for the tests described below is `5f979044a1106cd5134d58804c08db645e77dba1`. For example, in a Python environment:
 
