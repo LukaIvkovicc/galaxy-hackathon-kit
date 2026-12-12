@@ -18,8 +18,9 @@ The recipe tests imports, CLI entry points, the bundled report template and a
 real planning run using the upstream example. A `0.2.0a1` candidate was built
 locally, and the Galaxy wrappers passed four tests with the package resolved
 from a private Conda channel. Tests of the older `0.1.0` package also passed on
-SURF; the `0.2.0a1` end-to-end SURF test remains to be completed. After public
-publication, verify installation through the public channels as well.
+SURF. The `0.2.0a1` end-to-end SURF workflow also passed with the CLI installed
+separately, rather than resolved from Bioconda. After public publication, verify
+installation through the public channels as well.
 
 This recipe installs FAIR-PhyloFlow, not IQ-TREE or a Galaxy workflow. Use the
 separate Galaxy IQ-TREE tool and check the workflow's recorded tool versions.

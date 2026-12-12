@@ -6,13 +6,10 @@ file through Galaxy's **Workflows** page. The Galaxy instance must have all
 three tools and their dependencies installed; the IQ-TREE wrapper is supplied
 separately, not by this kit.
 
-This example records planning wrapper `0.1.0+galaxy2`, concatenation wrapper
-`0.1.0+galaxy0`, and Galaxy IUC IQ-TREE wrapper `2.4.0+galaxy1` backed by
-IQ-TREE 2.4.0. It uses broad relationship inference, minimum alignment length
-`1`, maximum mean missing fraction `0.5`, minimum taxa `3`, and no outgroup.
-The export records the earlier 0.1.0 FAIR-PhyloFlow wrappers. If an instance
-only provides the 0.2.0a1 wrappers, update the tool versions in Galaxy's
-workflow editor and test the resulting workflow before relying on it.
+This example records planning and concatenation wrappers `0.2.0a1+galaxy0`
+and Galaxy IUC IQ-TREE wrapper `2.4.0+galaxy1` backed by IQ-TREE 2.4.0. It uses
+broad relationship inference, minimum alignment length `1`, maximum mean
+missing fraction `0.5`, minimum taxa `3`, and no outgroup.
 IQ-TREE uses nucleotide data, one thread, unpartitioned `GTR+G`, seed `1729`,
 and no bootstrap support analysis. Edit and save the workflow to change these
 example settings; for the yeast filtering demonstration, set the planning
@@ -20,11 +17,17 @@ minimum length to `1000`. The settings and resulting tree are exploratory, not
 an established biological analysis. IQ-TREE may change taxon identifiers;
 inspect its job stdout and report.
 
-On 11 December 2026, the workflow was extracted from a successful three-locus
-yeast run on SURF Galaxy 26.1. The sanitized export was imported into that
-same instance and rerun: all three jobs succeeded and the tree contained all
-five expected renamed taxa. The full 106-locus workflow invocation and imports
-into other Galaxy versions or a public Tool Shed deployment remain untested.
+The earlier `0.1.0` workflow was extracted from a successful three-locus
+yeast run on SURF Galaxy 26.1 and rerun there after sanitization. On 12 December
+2026, the updated `0.2.0a1` workflow was exported from a local Galaxy 26.1
+instance, sanitized, re-imported and rerun on three yeast loci. All three jobs
+succeeded; the five-taxon, 4,716-site supermatrix matched an independent
+assembly and the tree contained the five expected renamed taxa. A copy with
+minimum length `1000` was then run on all 106 loci on SURF Galaxy 26.1 using
+the separately installed 0.2.0a1 CLI: 62 were selected and 44 excluded. The
+106 input checksums, selection decisions, complete 94,101-site supermatrix and
+five tree labels were independently verified. Imports into other Galaxy
+versions or a public Tool Shed deployment remain untested.
 
 ## Source and regeneration
 
