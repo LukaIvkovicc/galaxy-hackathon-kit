@@ -18,15 +18,15 @@ The adapters stage a temporary project and call the existing FAIR-PhyloFlow CLI.
 
 ## Dependency and setup
 
-The wrappers declare `fair-phyloflow=0.1.0`. A standalone Bioconda package is not currently available. For a development instance, install FAIR-PhyloFlow from the tested source revision in an environment accessible to Galaxy jobs, and start Planemo with dependency resolution disabled. Other Galaxy deployments need an appropriate, reproducible dependency setup. Publication through a public package channel remains future work.
+The wrappers declare `fair-phyloflow=0.2.0a1`. This alpha release is not currently published on Bioconda. For a development instance, install the tagged FAIR-PhyloFlow prerelease in an environment accessible to Galaxy jobs, then start Planemo with dependency resolution disabled. Other Galaxy deployments need a reproducible dependency setup.
 
-A [locally tested Conda recipe](packaging/conda/README.md) pins the tested source and includes a real CLI planning smoke test. It built successfully, and all four Galaxy wrapper tests passed on both a local machine and SURF with dependency resolution enabled against private local channels. The recipe is submitted as [Bioconda PR #73275](https://github.com/bioconda/bioconda-recipes/pull/73275). Its checks passed for version 0.1.0; it awaits review and the package is not yet published. A newer 0.2.0a1 candidate is being tested separately and is not included in that PR.
+The [Conda recipe](packaging/conda/README.md) pins the published source archive and includes a CLI planning smoke test. A local candidate package and all four Galaxy wrapper tests passed with Galaxy resolving the package from a private channel. [Bioconda PR #73275](https://github.com/bioconda/bioconda-recipes/pull/73275) is the submission path; verify its current checks and publication status before relying on public dependency resolution.
 
-The source revision used for the tests described below is `5f979044a1106cd5134d58804c08db645e77dba1`. For example, in a Python environment:
+For example, install the alpha prerelease in a dedicated Python environment:
 
 ```bash
-# Install the tested source revision in a dedicated Python environment.
-python -m pip install 'git+https://github.com/LukaIvkovicc/FAIR-PhyloFlow.git@5f979044a1106cd5134d58804c08db645e77dba1'
+# Install the tested alpha tag in a dedicated Python environment.
+python -m pip install 'git+https://github.com/LukaIvkovicc/FAIR-PhyloFlow.git@v0.2.0a1'
 fair-phyloflow --help
 planemo --version
 ```
@@ -46,7 +46,7 @@ planemo serve --no_dependency_resolution tool
 
 Use the Galaxy checkout or installation options appropriate to your Planemo setup. `planemo test` writes reports in the current directory unless output paths are specified. `planemo serve` prints the address to open and runs until stopped with Ctrl+C. A disposable instance can lose its history when stopped: export anything you need first.
 
-On the SURF Research Cloud workspace used for the hackathon, the environments were activated with `planemo-on` followed by `conda activate "$HOME/fair-phyloflow-env"`. Galaxy listened on `127.0.0.1:9090` on the workspace and was viewed through a local SSH tunnel on port `9092`. Those settings describe that particular setup; they are not a general deployment recipe.
+On the SURF Research Cloud workspace used for the hackathon, the environments were activated with `planemo-on` followed by `conda activate "$HOME/fair-phyloflow-env"`. Galaxy listened on `127.0.0.1:9090` on the workspace and was viewed through a local SSH tunnel on port `9092`. Those historical settings used FAIR-PhyloFlow 0.1.0; install the 0.2.0a1 release in a suitable job environment for the current wrappers. They are not a general deployment recipe.
 
 ## Synthetic demonstration
 
@@ -73,7 +73,7 @@ The concatenation output has **no partition file**. If using Galaxy IQ-TREE, cho
 
 ## Local Galaxy IQ-TREE handoff
 
-The local integration check used Galaxy 26.1, the [Galaxy IUC IQ-TREE wrapper at revision `1625770e5e30`](https://github.com/galaxyproject/tools-iuc/blob/1625770e5e30/tools/iqtree/iqtree.xml) (`2.4.0+galaxy1`), and IQ-TREE 2.4.0 already on the Galaxy job's `PATH`. This older upstream wrapper produced lint warnings and was added only to a separate disposable test instance; it is not shipped with the kit. Dependency resolution was disabled, so this is not a clean installation test.
+These historical IQ-TREE handoff checks used FAIR-PhyloFlow 0.1.0; the full workflow with 0.2.0a1 has not yet been rerun. The local integration check used Galaxy 26.1, the [Galaxy IUC IQ-TREE wrapper at revision `1625770e5e30`](https://github.com/galaxyproject/tools-iuc/blob/1625770e5e30/tools/iqtree/iqtree.xml) (`2.4.0+galaxy1`), and IQ-TREE 2.4.0 already on the Galaxy job's `PATH`. This older upstream wrapper produced lint warnings and was added only to a separate disposable test instance; it is not shipped with the kit. Dependency resolution was disabled, so this is not a clean installation test.
 
 One Galaxy API test passed three yeast loci through **Plan → selected collection → Concatenate → IQ-TREE**. The resulting supermatrix matched an independent assembly of five taxa and 4,716 sites; the tree contained all five expected renamed taxa. A separate Galaxy IQ-TREE job accepted the independently checked 62-locus supermatrix and reported five sequences and 94,101 sites, with all five expected taxa in its tree. The latter test uploaded the supermatrix directly; it does not prove that the entire 106-locus pipeline was run within Galaxy in that test.
 
@@ -85,7 +85,7 @@ An [importable Galaxy workflow](workflows/README.md) connects these three steps.
 
 ## Verification and remaining work
 
-Local checks on 11 December 2026 used Planemo 0.75.48 and Galaxy 26.1 with the separately installed CLI. The two concatenation tests passed, including gap padding and rejection of an uneven alignment. The planning tests passed for named outputs and for an expected not-ready failure when no loci meet the thresholds. An initial run exposed that this failure lacked a useful message; after the adapter fix, the affected Galaxy tests passed on rerun. A separate local Galaxy API test submitted the synthetic collection to planning, passed its two selected loci to concatenation, and verified the resulting four sequences against an independent 40-position reference. This checks the Galaxy handoff without claiming a browser-submitted run. The original planning wrapper completed a 106-locus browser-submitted run on SURF; the updated tools and IQ-TREE have since been checked there via the API as described above.
+The historical integration checks below used FAIR-PhyloFlow 0.1.0 from commit `5f979044a1106cd5134d58804c08db645e77dba1`. Local checks on 11 December 2026 used Planemo 0.75.48 and Galaxy 26.1 with the separately installed CLI. The two concatenation tests passed, including gap padding and rejection of an uneven alignment. The planning tests passed for named outputs and for an expected not-ready failure when no loci meet the thresholds. An initial run exposed that this failure lacked a useful message; after the adapter fix, the affected Galaxy tests passed on rerun. A separate local Galaxy API test submitted the synthetic collection to planning, passed its two selected loci to concatenation, and verified the resulting four sequences against an independent 40-position reference. This checks the Galaxy handoff without claiming a browser-submitted run. The original planning wrapper completed a 106-locus browser-submitted run on SURF; the updated tools and IQ-TREE have since been checked there via the API as described above.
 
 Before community release: repeat the full 106-locus end-to-end handoff in the intended Galaxy environment; expand edge-case and independent scientific checks; publish and test a resolvable dependency package; and review metadata, licensing and citation. The files are research prototypes and the synthetic or yeast demonstrations alone do not validate evolutionary conclusions.
 

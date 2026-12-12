@@ -1,7 +1,7 @@
-<tool id="fair_phyloflow_concatenate" name="FAIR-PhyloFlow: concatenate selected loci" version="0.1.0+galaxy0" profile="24.0">
+<tool id="fair_phyloflow_concatenate" name="FAIR-PhyloFlow: concatenate selected loci" version="0.2.0a1+galaxy0" profile="24.0">
     <description>prepare a nucleotide supermatrix for tree inference</description>
     <requirements>
-        <requirement type="package" version="0.1.0">fair-phyloflow</requirement>
+        <requirement type="package" version="0.2.0a1">fair-phyloflow</requirement>
     </requirements>
     <command detect_errors="exit_code"><![CDATA[
 python '$__tool_directory__/galaxy_concatenate.py'

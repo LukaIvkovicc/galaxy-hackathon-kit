@@ -10,6 +10,9 @@ This example records planning wrapper `0.1.0+galaxy2`, concatenation wrapper
 `0.1.0+galaxy0`, and Galaxy IUC IQ-TREE wrapper `2.4.0+galaxy1` backed by
 IQ-TREE 2.4.0. It uses broad relationship inference, minimum alignment length
 `1`, maximum mean missing fraction `0.5`, minimum taxa `3`, and no outgroup.
+The export records the earlier 0.1.0 FAIR-PhyloFlow wrappers. If an instance
+only provides the 0.2.0a1 wrappers, update the tool versions in Galaxy's
+workflow editor and test the resulting workflow before relying on it.
 IQ-TREE uses nucleotide data, one thread, unpartitioned `GTR+G`, seed `1729`,
 and no bootstrap support analysis. Edit and save the workflow to change these
 example settings; for the yeast filtering demonstration, set the planning
