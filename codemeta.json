@@ -1,0 +1,16 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "FAIR-PhyloFlow Galaxy starter kit",
+  "description": "Galaxy tools and an example workflow for FAIR-PhyloFlow locus planning, concatenation and a separate IQ-TREE handoff.",
+  "codeRepository": "https://github.com/LukaIvkovicc/galaxy-hackathon-kit",
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": "Python",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Luka",
+      "familyName": "Ivkovic"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 # FAIR-PhyloFlow Galaxy starter kit
 
-Two prototype Galaxy tools bring the planning and concatenation stages of [FAIR-PhyloFlow](https://github.com/LukaIvkovicc/FAIR-PhyloFlow) into a Galaxy history. They operate on prepared, aligned nucleotide FASTA loci. The tools do not infer a tree or establish biological validation.
+Two Galaxy tools bring the planning and concatenation stages of [FAIR-PhyloFlow](https://github.com/LukaIvkovicc/FAIR-PhyloFlow) into a Galaxy history. They assess and prepare aligned nucleotide FASTA loci. The example Galaxy workflow passes the resulting alignment to the separately available Galaxy IQ-TREE tool for tree inference. Additional FAIR-PhyloFlow stages, including its full execution route, reporting and FAIR packaging, are not yet wrapped in Galaxy. Integrating these stages would bring more of FAIR-PhyloFlow's analysis and provenance workflow into Galaxy.
 
 1. **Assess and plan loci** calls `fair-phyloflow plan`, reports locus metrics and filtering decisions, recommends a route, and returns a provenance table and the selected FASTAs as a named list collection.
 2. **Concatenate selected loci** calls `fair-phyloflow run --no-execute` to produce a supermatrix and suggested command text. It uses collection order and pads missing taxa with gaps.
 
-A reviewer can connect the selected collection from the first tool to the second, then pass the supermatrix to a separately installed Galaxy IQ-TREE tool. This handoff has been tested locally; IQ-TREE is not included in this kit and must be available in the target Galaxy instance.
+A reviewer can connect the selected collection from the first tool to the second, then pass the supermatrix to a Galaxy IQ-TREE tool. This handoff has been tested locally and on SURF. The IQ-TREE Galaxy tool and its software dependency must be available separately in the target Galaxy instance.
 
 ## Quick guide for Galaxy reviewers
 
@@ -21,6 +21,8 @@ A reviewer can connect the selected collection from the first tool to the second
 - `tool/fair_phyloflow_concatenate.xml` and `tool/galaxy_concatenate.py`: Galaxy concatenation interface and CLI adapter.
 - `test-data/`: small synthetic aligned FASTAs, a malformed-alignment fixture and an expected concatenation.
 - `workflows/`: an importable exploratory three-tool Galaxy workflow and its regeneration instructions.
+- [CONTRIBUTING.md](CONTRIBUTING.md): development setup, tests and review guidance.
+- [FAIR checklist assessment](docs/FAIR_CHECKLIST.md): dated evidence and remaining work against the FAIR Tool Framework checklist.
 
 The adapters stage a temporary project and call the existing FAIR-PhyloFlow CLI. They do not duplicate its scientific algorithms. The planning output retains Galaxy collection element names and records a SHA-256 checksum and decision for each input.
 
@@ -56,7 +58,7 @@ planemo serve --no_dependency_resolution tool
 
 Use the Galaxy checkout or installation options appropriate to your Planemo setup. `planemo test` writes reports in the current directory unless output paths are specified. `planemo serve` prints the address to open and runs until stopped with Ctrl+C. A disposable instance can lose its history when stopped: export anything you need first.
 
-The [GitHub Actions workflow](.github/workflows/galaxy-tests.yml) lints both tools and runs their four embedded tests using a pinned Galaxy 26.1 branch commit, Planemo 0.75.48 and the `0.2.0a1` core source commit. It uses a separately installed CLI and disables dependency resolution, so it does not test the public Bioconda package, the IQ-TREE workflow, or biological correctness. Third-party Python dependencies are not locked. The first hosted CI run will occur after the workflow is pushed to GitHub.
+The [GitHub Actions workflow](.github/workflows/galaxy-tests.yml) lints both tools and runs their four embedded tests using a pinned Galaxy 26.1 branch commit, Planemo 0.75.48 and the `0.2.0a1` core source commit. The [first hosted run passed](https://github.com/LukaIvkovicc/galaxy-hackathon-kit/actions/runs/48986369374). It uses a separately installed CLI and disables dependency resolution, so it does not test the public Bioconda package, the IQ-TREE workflow, or biological correctness. Third-party Python dependencies are not locked.
 
 On the SURF Research Cloud workspace used for the hackathon, the environments were activated with `planemo-on` followed by `conda activate "$HOME/fair-phyloflow-env"`. Galaxy listened on `127.0.0.1:9090` on the workspace and was viewed through a local SSH tunnel on port `9092`. Those historical settings used FAIR-PhyloFlow 0.1.0; install the 0.2.0a1 release in a suitable job environment for the current wrappers. They are not a general deployment recipe.
 
@@ -103,6 +105,6 @@ Before community release: repeat the full 106-locus end-to-end handoff in the ta
 
 ## License and citation
 
-This Galaxy kit is available under the [MIT License](LICENSE). To cite the kit, use its [citation metadata](CITATION.cff); to cite the underlying FAIR-PhyloFlow software, use the [core project's citation metadata](https://github.com/LukaIvkovicc/FAIR-PhyloFlow/blob/v0.2.0a1/CITATION.cff). The DOI in the Galaxy tool descriptions cites Galaxy, not a FAIR-PhyloFlow research paper.
+This Galaxy kit is available under the [MIT License](LICENSE). To cite the kit, use its [citation metadata](CITATION.cff); to cite the underlying FAIR-PhyloFlow software, use the [core project's citation metadata](https://github.com/LukaIvkovicc/FAIR-PhyloFlow/blob/v0.2.0a1/CITATION.cff). The kit also provides machine-readable [CodeMeta metadata](codemeta.json). The DOI in the Galaxy tool descriptions cites Galaxy, not a FAIR-PhyloFlow research paper.
 
 References: [Galaxy tool development training](https://training.galaxyproject.org/training-material/topics/dev/tutorials/tool-from-scratch/tutorial.html), [Planemo](https://planemo.readthedocs.io/), [Galaxy IUC standards](https://galaxy-iuc-standards.readthedocs.io/en/latest/), and the [Galaxy IQ-TREE wrapper](https://github.com/galaxyproject/tools-iuc/tree/main/tools/iqtree).
