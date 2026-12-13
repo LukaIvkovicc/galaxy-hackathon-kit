@@ -1,6 +1,8 @@
 # FAIR-PhyloFlow Galaxy starter kit
 
-Two Galaxy tools bring the planning and concatenation stages of [FAIR-PhyloFlow](https://github.com/LukaIvkovicc/FAIR-PhyloFlow) into a Galaxy history. They assess and prepare aligned nucleotide FASTA loci. The example Galaxy workflow passes the resulting alignment to the separately available Galaxy IQ-TREE tool for tree inference. Additional FAIR-PhyloFlow stages, including its full execution route, reporting and FAIR packaging, are not yet wrapped in Galaxy. Integrating these stages would bring more of FAIR-PhyloFlow's analysis and provenance workflow into Galaxy.
+Two Galaxy tools bring the planning and concatenation stages of [FAIR-PhyloFlow](https://github.com/LukaIvkovicc/FAIR-PhyloFlow) into a Galaxy history. They assess and prepare aligned nucleotide FASTA loci. An example Galaxy workflow passes the resulting alignment to the separately installed Galaxy IQ-TREE tool for tree inference.
+
+This is an alpha integration, ready for review and further development. FAIR-PhyloFlow's full execution route, reporting, FAIR packaging and package verification are not yet wrapped in Galaxy; these are possible future extensions.
 
 1. **Assess and plan loci** calls `fair-phyloflow plan`, reports locus metrics and filtering decisions, recommends a route, and returns a provenance table and the selected FASTAs as a named list collection.
 2. **Concatenate selected loci** calls `fair-phyloflow run --no-execute` to produce a supermatrix and suggested command text. It uses collection order and pads missing taxa with gaps.
@@ -19,8 +21,8 @@ A reviewer can connect the selected collection from the first tool to the second
 
 - `tool/fair_phyloflow_plan.xml` and `tool/galaxy_plan.py`: Galaxy planning interface and CLI adapter.
 - `tool/fair_phyloflow_concatenate.xml` and `tool/galaxy_concatenate.py`: Galaxy concatenation interface and CLI adapter.
-- `test-data/`: small synthetic aligned FASTAs, a malformed-alignment fixture and an expected concatenation.
-- `workflows/`: an importable exploratory three-tool Galaxy workflow and its regeneration instructions.
+- `test-data/`: synthetic aligned FASTAs, filtering and malformed-alignment fixtures, and an expected concatenation.
+- `workflows/`: an importable exploratory three-tool Galaxy workflow, its automated test and regeneration instructions.
 - [CONTRIBUTING.md](CONTRIBUTING.md): development setup, tests and review guidance.
 - [FAIR checklist assessment](docs/FAIR_CHECKLIST.md): dated evidence and remaining work against the FAIR Tool Framework checklist.
 
@@ -58,7 +60,7 @@ planemo serve --no_dependency_resolution tool
 
 Use the Galaxy checkout or installation options appropriate to your Planemo setup. `planemo test` writes reports in the current directory unless output paths are specified. `planemo serve` prints the address to open and runs until stopped with Ctrl+C. A disposable instance can lose its history when stopped: export anything you need first.
 
-The [GitHub Actions workflow](.github/workflows/galaxy-tests.yml) lints both tools and runs their four embedded tests using a pinned Galaxy 26.1 branch commit, Planemo 0.75.48 and the `0.2.0a1` core source commit. The [first hosted wrapper-test run passed](https://github.com/LukaIvkovicc/galaxy-hackathon-kit/actions/runs/48986369374). CI is also configured to test the exported planning → concatenation → IQ-TREE workflow on a small synthetic collection; this test passed locally with Galaxy 26.1 and IQ-TREE 2.4.0. Check the current Actions run for its hosted result. These tests use separately installed dependencies and disable Galaxy dependency resolution, so they do not test installation from the public Bioconda package. Third-party Python dependencies are not locked.
+The [GitHub Actions workflow](.github/workflows/galaxy-tests.yml) lints both tools, runs their four embedded tests and tests the exported planning → concatenation → IQ-TREE workflow on a small synthetic collection. The [hosted run for commit `3b9f93d` passed](https://github.com/LukaIvkovicc/galaxy-hackathon-kit/actions/runs/49175332446); the workflow test also passed locally. CI uses a pinned Galaxy 26.1 branch commit, Planemo 0.75.48, the `0.2.0a1` core source commit and IQ-TREE 2.4.0. It uses separately installed dependencies and disables Galaxy dependency resolution, so it does not test installation from the public Bioconda package. Third-party Python dependencies are not locked.
 
 On the SURF Research Cloud workspace used for the hackathon, the environments were activated with `planemo-on` followed by `conda activate "$HOME/fair-phyloflow-env"`. Galaxy listened on `127.0.0.1:9090` on the workspace and was viewed through a local SSH tunnel on port `9092`. Those historical settings used FAIR-PhyloFlow 0.1.0; install the 0.2.0a1 release in a suitable job environment for the current wrappers. They are not a general deployment recipe.
 
@@ -79,13 +81,13 @@ For the previously checked example, use broad relationship inference, minimum al
 
 ## Understanding the results
 
-Each metrics row describes one aligned locus. Alignment length is the number of columns; the taxon count is the number of distinct FASTA identifiers. Mean missing fraction is the average, across input sequences, of the fraction of characters that are `-`, `N`, or `?`; other ambiguity codes are not counted. A valid alignment passes the implemented structural checks, which do not prove orthology or biological correctness. An outgroup must match an input FASTA identifier exactly.
+Each metrics row describes one aligned locus. Alignment length is the number of columns; the taxon count is the number of distinct FASTA identifiers. Mean missing fraction is the average, across input sequences, of the fraction of characters that are `-`, `N`, or `?`; other ambiguity codes are not counted. A valid alignment passes the implemented structural checks, which do not prove orthology or biological correctness. An outgroup must match an input FASTA identifier exactly; it filters loci that lack that identifier and does not root the tree.
 
 Selection reflects the supplied thresholds. The route suggestion is rule-based guidance driven by the question and configuration, not a demonstration that the recommended approach is optimal. Internal locus IDs are mapped to original Galaxy collection identifiers in the reports and provenance table.
 
 The concatenation output has **no partition file**. If using Galaxy IQ-TREE, choose an unpartitioned analysis unless a separate partition file has been prepared and verified. In the local Galaxy checks, IQ-TREE changed `^` to `_` in yeast tip labels; inspect its job stdout to ensure labels remain uniquely traceable. The prepared command text references the adapter's temporary project layout and is not an executable Galaxy workflow; running it elsewhere requires recreating its paths and installing the needed binaries.
 
-## Local Galaxy IQ-TREE handoff
+## Earlier Galaxy IQ-TREE checks
 
 The following initial IQ-TREE handoff checks used FAIR-PhyloFlow 0.1.0; the later 0.2.0a1 SURF run is described above. The local integration check used Galaxy 26.1, the [Galaxy IUC IQ-TREE wrapper at revision `1625770e5e30`](https://github.com/galaxyproject/tools-iuc/blob/1625770e5e30/tools/iqtree/iqtree.xml) (`2.4.0+galaxy1`), and IQ-TREE 2.4.0 already on the Galaxy job's `PATH`. This older upstream wrapper produced lint warnings and was added only to a separate disposable test instance; it is not shipped with the kit. Dependency resolution was disabled, so this is not a clean installation test.
 
@@ -93,15 +95,13 @@ One Galaxy API test passed three yeast loci through **Plan → selected collecti
 
 Both exploratory tree jobs used nucleotide data, one thread, an unpartitioned `GTR+G` model, seed `1729`, and no bootstrap analysis. IQ-TREE reported the fitted model as `GTR+F+G4`. These settings demonstrate the handoff, not an optimal analysis or support for the resulting relationships. IQ-TREE's composition test flagged all five sequences in the 62-locus run. The [IQ-TREE FAQ](https://iqtree.github.io/doc/Frequently-Asked-Questions) describes this as an exploratory diagnostic; inspect the alignment and consider suitable models and partitioning before interpreting the tree. Do not remove sequences solely because of the test.
 
-On SURF, the updated wrappers also passed all four Planemo tests with the CLI installed separately. A three-locus yeast collection passed through both tools and IQ-TREE in Galaxy; its five-sequence, 4,716-site supermatrix matched an independent assembly and the tree contained all expected renamed taxa. A separate SURF IQ-TREE job accepted the previously verified 62-locus supermatrix and reported five sequences with 94,101 sites and all five expected taxa. Those checks used 0.1.0; the updated 0.2.0a1 workflow was subsequently verified end to end on all 106 loci as described above.
-
-An [importable Galaxy workflow](workflows/README.md) connects these three steps. The earlier 0.1.0 workflow was re-imported and run on the three-locus collection on SURF. The updated 0.2.0a1 export was re-imported and run locally; a copy with the minimum length changed to 1000 passed the full 106-locus run on SURF. Review its example thresholds and tree settings before use; IQ-TREE must be installed separately in the destination Galaxy.
+On SURF, the 0.1.0 wrappers passed all four Planemo tests, and a three-locus yeast collection passed through both tools and IQ-TREE. A separate IQ-TREE job accepted the 62-locus supermatrix. The updated [0.2.0a1 workflow](workflows/README.md) was subsequently run end to end on all 106 loci on SURF, as described in the yeast demonstration above.
 
 ## Verification and remaining work
 
-The historical integration checks below used FAIR-PhyloFlow 0.1.0 from commit `5f979044a1106cd5134d58804c08db645e77dba1`. Local checks on 11 December 2026 used Planemo 0.75.48 and Galaxy 26.1 with the separately installed CLI. The two concatenation tests passed, including gap padding and rejection of an uneven alignment. The planning tests passed for named outputs and for an expected not-ready failure when no loci meet the thresholds. An initial run exposed that this failure lacked a useful message; after the adapter fix, the affected Galaxy tests passed on rerun. A separate local Galaxy API test submitted the synthetic collection to planning, passed its two selected loci to concatenation, and verified the resulting four sequences against an independent 40-position reference. This checks the Galaxy handoff without claiming a browser-submitted run. The original planning wrapper completed a 106-locus browser-submitted run on SURF; the updated tools and IQ-TREE have since been checked there via the API as described above.
+The embedded tests cover named planning outputs, a no-selection failure, gap padding and rejection of an uneven alignment. The synthetic end-to-end test checks the selected collection, an exclusion reason, the supermatrix and tree labels. The earlier 0.1.0 integration checks used core commit `5f979044a1106cd5134d58804c08db645e77dba1`; the current CI and yeast workflow checks use `0.2.0a1`. The original planning wrapper also completed a 106-locus browser-submitted run on SURF; the later full workflow was checked through Galaxy's API.
 
-Before community release: repeat the full 106-locus end-to-end handoff in the target public Galaxy installation; expand edge-case and independent scientific checks; publish and test a resolvable dependency package; and review Tool Shed metadata and citation with the Galaxy community. The files are research prototypes and the synthetic or yeast demonstrations alone do not validate evolutionary conclusions.
+Next steps for wider Galaxy use include testing the full 106-locus workflow in the target Galaxy installation; expanding edge-case and independent scientific checks; publishing the dependency package and testing Galaxy's normal dependency resolution; and reviewing Tool Shed metadata and citation with the Galaxy community. The synthetic and yeast runs demonstrate the handoff but do not by themselves validate evolutionary conclusions.
 
 ## License and citation
 
