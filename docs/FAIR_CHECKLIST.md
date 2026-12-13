@@ -22,8 +22,3 @@ Some checklist items, such as a REST API or a `tests/` directory mirroring
 | Interoperability | FASTA, TSV, JSON and YAML are used; a Galaxy workflow links the tools to a separate Galaxy IQ-TREE wrapper. | The target Galaxy must provide the required tools and dependencies. A REST API is not an interface offered by this kit. |
 | Workflows and provenance | An importable workflow was tested locally and on SURF. The planning manifest records input identifiers, checksums and selection decisions. | The manifest is not the core FAIR package. The complete core `execute`, `report`, `package` and `verify-package` route is not wrapped; the full IQ-TREE workflow is not part of CI. |
 | Citation | [CITATION.cff](../CITATION.cff) and [codemeta.json](../codemeta.json) identify the kit; the README links the separate core citation. | The kit has no documented archived-release DOI or kit release version. No author ORCID is recorded in these files. Add verified identifiers and release metadata when available. |
-
-The recommended next steps are to review public-sharing readiness, request
-Galaxy community feedback, follow the Bioconda review, and test dependency
-resolution after publication. Full workflow automation and further scientific
-validation can then be prioritized with the core project's development.
