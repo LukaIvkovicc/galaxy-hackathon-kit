@@ -50,6 +50,47 @@ jobs:
           --test_output_json "$RUNNER_TEMP/galaxy-test-report.json"
           tool
 
+      # The checked-in export must retain the labels added by its generator.
+      - name: Check workflow regeneration
+        run: |
+          python workflows/prepare_workflow.py workflows/fair_phyloflow_to_iqtree.ga "$RUNNER_TEMP/regenerated-workflow.ga"
+          cmp workflows/fair_phyloflow_to_iqtree.ga "$RUNNER_TEMP/regenerated-workflow.ga"
+
+      # Use the same separately supplied IQ-TREE version as the SURF workflow.
+      - name: Install IQ-TREE for the workflow test
+        uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462 # v2
+        with:
+          environment-name: galaxy-iqtree
+          create-args: >-
+            --channel conda-forge
+            --channel bioconda
+            --strict-channel-priority
+            iqtree=2.4.0
+          init-shell: none
+          generate-run-shell: true
+
+      # The example workflow references this external IUC wrapper, not a copy
+      # maintained in this repository. Pin its tested source revision.
+      - name: Download the Galaxy IQ-TREE wrapper
+        run: |
+          mkdir -p "$RUNNER_TEMP/galaxy-iqtree-tool"
+          base_url=https://raw.githubusercontent.com/galaxyproject/tools-iuc/1625770e5e30e775063dd0f7a8c9af0bcb27815e/tools/iqtree
+          curl --fail --silent --show-error --location --retry 3 "$base_url/iqtree.xml" -o "$RUNNER_TEMP/galaxy-iqtree-tool/iqtree.xml"
+          curl --fail --silent --show-error --location --retry 3 "$base_url/iqtree_macros.xml" -o "$RUNNER_TEMP/galaxy-iqtree-tool/iqtree_macros.xml"
+
+      # Test the exported workflow itself, including named collection outputs,
+      # the exact supermatrix and real IQ-TREE output, in a disposable Galaxy.
+      - name: Test the FAIR-PhyloFlow to IQ-TREE workflow
+        shell: micromamba-shell {0}
+        run: |
+          iqtree2 --version
+          planemo test --galaxy_root "$RUNNER_TEMP/galaxy" \
+            --no_dependency_resolution --no_shed_install \
+            --extra_tools tool --extra_tools "$RUNNER_TEMP/galaxy-iqtree-tool/iqtree.xml" \
+            --test_output "$RUNNER_TEMP/workflow-test-report.html" \
+            --test_output_json "$RUNNER_TEMP/workflow-test-report.json" \
+            workflows/fair_phyloflow_to_iqtree.ga
+
       # Keep reports on failures too, so the Galaxy errors can be investigated.
       - name: Upload Galaxy test reports
         if: always()
@@ -59,5 +100,7 @@ jobs:
           path: |
             ${{ runner.temp }}/galaxy-test-report.html
             ${{ runner.temp }}/galaxy-test-report.json
+            ${{ runner.temp }}/workflow-test-report.html
+            ${{ runner.temp }}/workflow-test-report.json
           if-no-files-found: warn
           retention-days: 7

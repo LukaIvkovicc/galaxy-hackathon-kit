@@ -42,7 +42,35 @@ python workflows/prepare_workflow.py exported.ga workflows/fair_phyloflow_to_iqt
 ```
 
 `prepare_workflow.py` checks the three tool IDs and connections, removes the
-instance-specific `chromInfo` fields, and adds an interpretation note. Review
+instance-specific `chromInfo` fields, adds an interpretation note, and labels
+the selected loci, exclusions, supermatrix and tree as workflow outputs. Review
 tool versions and parameters and re-import and test the resulting file before
 sharing it. Extracted workflow metadata and paths should be reviewed for private
 information whenever a new export is used.
+
+## Automated workflow test
+
+The adjacent `fair_phyloflow_to_iqtree-tests.yml` tests the exported workflow
+with three small synthetic alignments: two pass the missing-data filter and one
+is excluded. It checks the selected element names and files, the exclusion
+reason, the expected gap-padded supermatrix, and a tree containing all four
+taxa. GitHub Actions uses IQ-TREE 2.4.0 and the external IUC wrapper revision
+`1625770e5e30e775063dd0f7a8c9af0bcb27815e`; the wrapper is downloaded for the
+test and is not included in this kit.
+
+To run the same test locally, install the pinned core CLI, Planemo and IQ-TREE,
+and download `iqtree.xml` and `iqtree_macros.xml` from that IUC revision into the
+same directory. From the kit root, set `GALAXY_ROOT` to a Galaxy checkout and
+`IQTREE_GALAXY_WRAPPER` to the downloaded `iqtree.xml`. Ensure the CLI and
+IQ-TREE are available on Galaxy jobs' `PATH`, then run:
+
+```bash
+# Load both kit tools and the separately supplied IQ-TREE tool in test Galaxy.
+planemo test --galaxy_root "$GALAXY_ROOT" \
+  --no_dependency_resolution --no_shed_install \
+  --extra_tools tool --extra_tools "$IQTREE_GALAXY_WRAPPER" \
+  workflows/fair_phyloflow_to_iqtree.ga
+```
+
+This exercises the Galaxy handoff with synthetic data; dependency resolution
+and the complete FAIR-PhyloFlow execution and packaging route remain separate.

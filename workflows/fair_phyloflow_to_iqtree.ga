@@ -84,7 +84,16 @@
       "type": "tool",
       "uuid": "547c3890-8aba-42cd-a885-b1674e1b2ebf",
       "when": null,
-      "workflow_outputs": []
+      "workflow_outputs": [
+        {
+          "output_name": "selected_alignments",
+          "label": "selected_loci"
+        },
+        {
+          "output_name": "excluded",
+          "label": "excluded_loci"
+        }
+      ]
     },
     "2": {
       "annotation": "",
@@ -122,7 +131,12 @@
       "type": "tool",
       "uuid": "56f9253e-49d0-4725-837e-9d006b24a487",
       "when": null,
-      "workflow_outputs": []
+      "workflow_outputs": [
+        {
+          "output_name": "alignment",
+          "label": "supermatrix"
+        }
+      ]
     },
     "3": {
       "annotation": "",
@@ -177,7 +191,12 @@
       "type": "tool",
       "uuid": "eae2113d-981e-417c-ab2d-6a03f52cdc99",
       "when": null,
-      "workflow_outputs": []
+      "workflow_outputs": [
+        {
+          "output_name": "treefile",
+          "label": "tree"
+        }
+      ]
     }
   },
   "tags": [],

@@ -1,0 +1,47 @@
+# Exercise the exact exported workflow, including filtering and Galaxy IQ-TREE.
+- doc: Filter named loci, build the expected supermatrix and infer a tree
+  job:
+    Input Dataset Collection:
+      class: Collection
+      collection_type: list
+      elements:
+        - identifier: locus_01
+          class: File
+          filetype: fasta
+          path: ../test-data/locus_01.fa
+        - identifier: mostly_missing
+          class: File
+          filetype: fasta
+          path: ../test-data/mostly_missing.fa
+        - identifier: locus_03
+          class: File
+          filetype: fasta
+          path: ../test-data/locus_03.fa
+  outputs:
+    selected_loci:
+      element_count: 2
+      element_tests:
+        locus_01:
+          file: ../test-data/locus_01.fa
+        locus_03:
+          file: ../test-data/locus_03.fa
+    excluded_loci:
+      asserts:
+        - has_text:
+            text: mostly_missing
+        - has_text:
+            text: 'mean_missing_fraction>0.5'
+    supermatrix:
+      file: ../test-data/concatenated_01_03.fasta
+    tree:
+      asserts:
+        - has_text:
+            text: 'taxon_a:'
+        - has_text:
+            text: 'taxon_b:'
+        - has_text:
+            text: 'taxon_c:'
+        - has_text:
+            text: 'taxon_d:'
+        - has_text_matching:
+            expression: '^\(.*\);\s*$'
