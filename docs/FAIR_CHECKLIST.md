@@ -1,11 +1,5 @@
 # FAIR Tool Framework checklist: Galaxy kit assessment
 
-Assessment date: 13 December 2026. Scope: the Galaxy starter kit at base commit
-`00d82da`, plus the local documentation and metadata changes containing this
-assessment. The separate FAIR-PhyloFlow core project has its own release,
-tests and documentation. This is a self-assessment, not a certification; live
-repository, package and review statuses can change.
-
 The categories follow the [FAIR Research Software Checklist](https://fair-toolbox.github.io/framework/checklist.html).
 Some checklist items, such as a REST API or a `tests/` directory mirroring
 `src/`, are not automatically applicable to a small Galaxy tool repository.
