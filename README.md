@@ -2,7 +2,7 @@
 
 Two Galaxy tools bring the planning and concatenation stages of [FAIR-PhyloFlow](https://github.com/LukaIvkovicc/FAIR-PhyloFlow) into a Galaxy history. They assess and prepare aligned nucleotide FASTA loci. An example Galaxy workflow passes the resulting alignment to the separately installed Galaxy IQ-TREE tool for tree inference.
 
-This is an alpha integration, ready for review and further development. FAIR-PhyloFlow's full execution route, reporting, FAIR packaging and package verification are not yet wrapped in Galaxy; these are possible future extensions.
+FAIR-PhyloFlow provides a broader phylogenomic workflow and will continue to be improved and tested on additional datasets. This Galaxy integration currently connects its planning and concatenation stages; additional stages may be integrated in the future.
 
 1. **Assess and plan loci** calls `fair-phyloflow plan`, reports locus metrics and filtering decisions, recommends a route, and returns a provenance table and the selected FASTAs as a named list collection.
 2. **Concatenate selected loci** calls `fair-phyloflow run --no-execute` to produce a supermatrix and suggested command text. It uses collection order and pads missing taxa with gaps.
@@ -14,7 +14,7 @@ A reviewer can connect the selected collection from the first tool to the second
 - **Try the tools:** follow [Dependency and setup](#dependency-and-setup) and [Run and test locally](#run-and-test-locally), then use the [synthetic demonstration](#synthetic-demonstration).
 - **Try the workflow:** import the [example workflow](workflows/README.md) into a Galaxy instance with the two wrappers and the separately installed IQ-TREE tool.
 - **Check the evidence:** the [yeast demonstration](#published-yeast-demonstration) records the SURF Galaxy 26.1 end-to-end run. The [verification section](#verification-and-remaining-work) distinguishes it from earlier checks.
-- **Understand the scope:** this alpha wraps `plan` and the preparation portion of `run --no-execute`. Core execution, reporting, FAIR packaging and package verification are not Galaxy tools in this kit. The route and tree settings are exploratory.
+- **Understand the scope:** this wraps `plan` and the preparation portion of `run --no-execute`. Core execution, reporting, FAIR packaging and package verification are not Galaxy tools in this kit. The route and tree settings are exploratory.
 - **Installation status:** the pinned core version is not yet available through public Bioconda; [the recipe is under review](https://github.com/bioconda/bioconda-recipes/pull/73275). Public dependency resolution and the target Galaxy installation still need testing.
 
 ## What is in this repository
@@ -30,11 +30,11 @@ The adapters stage a temporary project and call the existing FAIR-PhyloFlow CLI.
 
 ## Dependency and setup
 
-The wrappers declare `fair-phyloflow=0.2.0a1`. This alpha release is not currently published on Bioconda. For a development instance, install the tagged FAIR-PhyloFlow prerelease in an environment accessible to Galaxy jobs, then start Planemo with dependency resolution disabled. Other Galaxy deployments need a reproducible dependency setup.
+The wrappers declare `fair-phyloflow=0.2.0a1`. This release is not currently published on Bioconda. For a development instance, install the tagged FAIR-PhyloFlow prerelease in an environment accessible to Galaxy jobs, then start Planemo with dependency resolution disabled. Other Galaxy deployments need a reproducible dependency setup.
 
 The [Conda recipe](packaging/conda/README.md) pins the published source archive and includes a CLI planning smoke test. A local candidate package and all four Galaxy wrapper tests passed with Galaxy resolving the package from a private channel. [Bioconda PR #73275](https://github.com/bioconda/bioconda-recipes/pull/73275) is the submission path; verify its current checks and publication status before relying on public dependency resolution.
 
-For example, on Linux or macOS, use Python 3.12 to create an environment and install Planemo and the alpha prerelease:
+For example, on Linux or macOS, use Python 3.12 to create an environment and install Planemo and the prerelease:
 
 ```bash
 # Use Python 3.12, as in the automated wrapper tests.
@@ -75,7 +75,7 @@ If **Run Tool** is disabled, make sure the FASTAs are recognized as `fasta` and 
 
 ## Published yeast demonstration
 
-The separate `Rokas-yeast-Galaxy.zip` used for the demo is not included in this repository. It contains 106 aligned FASTA loci derived from the [Rokas yeast benchmark](https://github.com/bpp/bpp/blob/master/examples/yeast/README.md). Its README records the original source and conversion. Upload `alignments/*.fa` as a list collection and retain the dataset provenance.
+The demonstration used 106 aligned loci from the [Rokas et al. (2003) yeast dataset](https://doi.org/10.1038/nature02053), using [BPP's five-species subset](https://github.com/bpp/bpp/blob/master/examples/yeast/README.md). The [source alignment](https://github.com/bpp/bpp/blob/d6bb659e84973e8384272577d7459dd20d7ea7bc/examples/yeast/Rokas2003-5species.phy) is a multi-locus PHYLIP file. For the demo, it was split into one nucleotide FASTA per locus, preserving taxon identifiers, sequences and locus order. The prepared `Rokas-yeast-Galaxy.zip` is not included in this repository; a reviewer wishing to repeat this example needs to prepare equivalent individual FASTA files and upload them as a Galaxy list collection. The [synthetic demonstration](#synthetic-demonstration) uses files already included in the kit.
 
 For the previously checked example, use broad relationship inference, minimum alignment length `1000`, maximum mean missing fraction `0.5`, minimum taxa `3`, and no outgroup. The source files and those settings produced **62 selected and 44 excluded loci**; a direct adapter handoff of the 62 loci produced five sequences of **94,101 positions**, matching an independent concatenation. The `1000` threshold demonstrates filtering and is not established as biologically optimal. On 12 December 2026, the full 106-locus workflow passed on SURF Galaxy 26.1 with the 0.2.0a1 wrappers and IQ-TREE 2.4.0. All 106 input checksums, selection decisions, the complete supermatrix and five tree labels were independently checked.
 
